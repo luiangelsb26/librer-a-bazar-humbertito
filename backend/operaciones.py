@@ -864,6 +864,15 @@ def _fecha_excel(valor) -> date | None:
     try:
         if isinstance(valor, (int, float)) and not isinstance(valor, bool):
             fecha = pd.Timestamp("1899-12-30") + pd.to_timedelta(float(valor), unit="D")
+        elif isinstance(valor, str) and re.match(
+            r"^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[ T]|$)", valor.strip()
+        ):
+            # Una fecha ISO empieza por el año. No intercambiar mes y día
+            # cuando ambos son menores o iguales que doce.
+            fecha = pd.to_datetime(
+                valor.strip(), yearfirst=True, dayfirst=False,
+                format="mixed", errors="coerce",
+            )
         else:
             fecha = pd.to_datetime(valor, dayfirst=True, format="mixed", errors="coerce")
     except (TypeError, ValueError, OverflowError):
